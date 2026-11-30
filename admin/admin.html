@@ -7,6 +7,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
   <script src="supabase.js"></script>
   <style>
     :root {
@@ -15,7 +16,6 @@
       --green-tint: #e6efe8;
       --sun: #f2b632;
       --sun-soft: #fff1c7;
-      --paper: #fffdf0;
       --canvas: #f1f5f2;
       --ink: #17231a;
       --muted: #5f6e63;
@@ -389,6 +389,8 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
     }
 
     .panel-head h3 {
@@ -521,6 +523,93 @@
       color: var(--white);
     }
 
+    /* PRINTABLE REPORTS */
+    .report-toolbar-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .search-input {
+      padding: 8px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: #f8faf9;
+      font-size: 12px;
+      color: var(--ink);
+      min-width: 210px;
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--green);
+      background: var(--white);
+    }
+
+    .print-btn {
+      padding: 9px 14px;
+      border-radius: 12px;
+      border: none;
+      background: var(--green);
+      color: var(--white);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      white-space: nowrap;
+    }
+
+    .print-btn:hover {
+      background: var(--green-2);
+    }
+
+    .print-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .report-table-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      table-layout: auto;
+    }
+
+    .data-table th {
+      text-align: left;
+      padding: 10px 12px;
+      background: #f8faf9;
+      color: var(--muted);
+      font-size: 10.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      border-bottom: 1px solid var(--line);
+      overflow-wrap: normal;
+      word-break: normal;
+    }
+
+    .data-table td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--line);
+      vertical-align: top;
+      color: var(--ink);
+      overflow-wrap: break-word;
+      word-break: break-word;
+    }
+
+    .data-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+
     /* REPORT CARDS */
     .reports-stack {
       display: flex;
@@ -620,8 +709,9 @@
     }
 
     .act-btn:disabled {
-      opacity: 0.55;
+      opacity: 0.45;
       cursor: not-allowed;
+      pointer-events: none;
     }
 
     .act-outline {
@@ -707,6 +797,10 @@
       min-width: 0;
     }
 
+    .cred-box.full-span {
+      grid-column: 1 / -1;
+    }
+
     .cred-box span {
       display: block;
       font-size: 11px;
@@ -720,6 +814,25 @@
       color: var(--ink);
       margin-top: 3px;
       overflow-wrap: anywhere;
+    }
+
+    .remark-box {
+      background: var(--danger-soft);
+      border: 1px solid #fecaca;
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      font-size: 12px;
+      color: var(--danger);
+      line-height: 1.45;
+    }
+
+    .remark-box b {
+      display: block;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 3px;
     }
 
     .docs-label {
@@ -744,7 +857,7 @@
       border: 1px solid var(--line);
       background: var(--canvas);
       color: var(--ink);
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 700;
       cursor: pointer;
       display: flex;
@@ -753,6 +866,7 @@
       justify-content: center;
       gap: 5px;
       min-width: 0;
+      text-align: center;
       transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
     }
 
@@ -761,11 +875,9 @@
       color: var(--green);
     }
 
-    .doc-svg {
-      width: 17px;
-      height: 17px;
-      color: var(--green);
-      flex-shrink: 0;
+    .doc-btn.opt-doc {
+      border-style: dashed;
+      background: #fafcfb;
     }
 
     .doc-btn:hover {
@@ -829,6 +941,10 @@
       background: #d97706;
     }
 
+    .modal-head.red {
+      background: var(--danger);
+    }
+
     .modal-head button {
       background: none;
       border: none;
@@ -850,11 +966,45 @@
       background: var(--canvas);
     }
 
+    .modal-pdf-box {
+      width: 100%;
+      height: 180px;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      background: var(--canvas);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 16px;
+      text-align: center;
+    }
+
     .modal-caption {
       font-size: 12px;
       color: var(--muted);
       text-align: center;
       margin-top: 10px;
+    }
+
+    .remark-textarea {
+      width: 100%;
+      min-height: 96px;
+      margin-top: 10px;
+      padding: 11px 12px;
+      border-radius: 12px;
+      border: 1.5px solid var(--line);
+      background: #f9fbf9;
+      font-size: 13px;
+      color: var(--ink);
+      resize: vertical;
+      outline: none;
+    }
+
+    .remark-textarea:focus {
+      background: var(--white);
+      border-color: var(--danger);
     }
 
     .duration-list {
@@ -899,6 +1049,10 @@
       font-size: 12px;
       font-weight: 700;
       cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
     }
 
     @media (max-width: 1023px) {
@@ -954,11 +1108,80 @@
       .creds-grid {
         grid-template-columns: 1fr;
       }
+      .docs-row {
+        grid-template-columns: repeat(2, 1fr);
+      }
       .verify-foot {
         flex-wrap: wrap;
       }
       .verify-foot .act-btn.secondary-verify {
         width: 100%;
+      }
+    }
+
+    @page {
+      size: portrait;
+      margin: 8mm;
+    }
+
+    @media print {
+      body {
+        background: #ffffff !important;
+        color: #000000 !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      .portal-shell {
+        display: block !important;
+      }
+      .sidebar,
+      .sidebar-backdrop,
+      .top-bar,
+      .filter-bar,
+      .print-btn,
+      .link-btn,
+      .search-input,
+      #toast-container,
+      .modal-backdrop,
+      .view-section.hidden {
+        display: none !important;
+      }
+      .main-col,
+      .view-section:not(.hidden) {
+        display: block !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        max-width: none !important;
+        width: 100% !important;
+      }
+      .report-table-wrap {
+        overflow: visible !important;
+      }
+      .panel-card {
+        border: 1px solid #cbd5e1 !important;
+        border-radius: 6px !important;
+        box-shadow: none !important;
+        overflow: visible !important;
+      }
+      .panel-head {
+        padding: 10px 12px !important;
+      }
+      .panel-head h3 {
+        font-size: 14px !important;
+      }
+      .data-table th,
+      .data-table td {
+        border-bottom: 1px solid #cbd5e1 !important;
+        padding: 6px 8px !important;
+        font-size: 11px !important;
+        line-height: 1.3 !important;
+      }
+      .data-table .tag {
+        padding: 3px 8px !important;
+        font-size: 11px !important;
+      }
+      .data-table tr {
+        break-inside: avoid;
       }
     }
   </style>
@@ -997,7 +1220,7 @@
             <button type="button" onclick="switchTab('reports')" id="nav-reports" class="nav-btn">
               <span class="nav-left">
                 <i class="fa-solid fa-triangle-exclamation"></i>
-                <span>Reports</span>
+                <span>Incident Reports</span>
               </span>
               <span id="badge-reports" class="pill-badge pill-red">0</span>
             </button>
@@ -1008,6 +1231,13 @@
                 <span>Driver Verification</span>
               </span>
               <span id="badge-verify" class="pill-badge pill-amber">0</span>
+            </button>
+
+            <button type="button" onclick="switchTab('print-reports')" id="nav-print-reports" class="nav-btn">
+              <span class="nav-left">
+                <i class="fa-solid fa-print"></i>
+                <span>Printable Reports</span>
+              </span>
             </button>
           </nav>
         </div>
@@ -1125,6 +1355,100 @@
 
           <div id="verify-list" class="verify-grid"></div>
         </main>
+
+        <!-- VIEW 4: PRINTABLE REPORTS (APPROVED DRIVERS & REGISTERED PASSENGERS) -->
+        <main id="view-print-reports" class="view-section hidden">
+          <div class="filter-bar">
+            <div class="filter-pills">
+              <button type="button" onclick="switchReportDataset('approved-drivers')" id="rpt-tab-drivers" class="filter-pill active">Approved Drivers List</button>
+              <button type="button" onclick="switchReportDataset('registered-passengers')" id="rpt-tab-passengers" class="filter-pill">Registered Passengers List</button>
+            </div>
+
+            <div class="report-toolbar-right">
+              <input
+                type="text"
+                id="report-search-input"
+                class="search-input"
+                placeholder="Search name, address, plate, phone..."
+                oninput="renderPrintableReports()"
+              />
+
+              <button type="button" onclick="downloadActiveReportPdf()" id="print-report-btn" class="print-btn">
+                <i class="fa-solid fa-print"></i>
+                <span>Print Report</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="report-approved-drivers-card" class="panel-card">
+            <div class="panel-head">
+              <h3>Approved Drivers List (<span id="approved-drivers-count">0</span>)</h3>
+            </div>
+            <div class="report-table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Driver Name</th>
+                    <th>Phone</th>
+                    <th>Address</th>
+                    <th>Driving City</th>
+                    <th>Body No.</th>
+                    <th>Plate No.</th>
+                    <th>Franchise No.</th>
+                    <th>Approved / Joined</th>
+                  </tr>
+                </thead>
+                <tbody id="approved-drivers-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div id="report-registered-passengers-card" class="panel-card hidden">
+            <div class="panel-head">
+              <h3>Registered Passengers List (<span id="registered-passengers-count">0</span>)</h3>
+            </div>
+            <div class="report-table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Passenger Name</th>
+                    <th>Phone / Contact</th>
+                    <th>Address</th>
+                    <th>Account Status</th>
+                    <th>Registered Date</th>
+                  </tr>
+                </thead>
+                <tbody id="registered-passengers-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+  </div>
+
+  <!-- REJECT DRIVER APPLICATION MODAL -->
+  <div id="reject-modal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-head red">
+        <span><i class="fa-solid fa-circle-xmark"></i> Reject Driver Application</span>
+        <button type="button" onclick="closeRejectModal()" aria-label="Close modal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size: 12px; color: var(--muted); line-height: 1.45;">
+          Tell <strong id="reject-target-name" style="color: var(--ink);"></strong> what details or documents need to be corrected or re-uploaded:
+        </p>
+        <textarea
+          id="reject-remark-input"
+          class="remark-textarea"
+          placeholder="Example: Tricycle Franchise photo is blurry and Franchise Expiration Date does not match the uploaded document."
+        ></textarea>
+      </div>
+      <div class="modal-foot">
+        <button type="button" onclick="closeRejectModal()" class="modal-btn act-outline">Cancel</button>
+        <button type="button" id="confirm-reject-btn" onclick="confirmRejectDriver()" class="modal-btn act-red">
+          <i class="fa-solid fa-paper-plane"></i> Send Rejection &amp; Remark
+        </button>
       </div>
     </div>
   </div>
@@ -1138,6 +1462,13 @@
       </div>
       <div class="modal-body">
         <img id="modal-doc-img" src="" alt="Document Preview" class="modal-img" />
+        <div id="modal-doc-pdf" class="modal-pdf-box hidden">
+          <i class="fa-solid fa-file-pdf" style="font-size: 28px; color: var(--danger);"></i>
+          <p style="font-size: 12.5px; font-weight: 700; color: var(--ink);">PDF Document Attached</p>
+          <a id="modal-doc-external" href="#" target="_blank" rel="noopener noreferrer" class="modal-btn act-green">
+            <i class="fa-solid fa-arrow-up-right-from-square"></i> Open File in New Tab
+          </a>
+        </div>
         <p id="modal-doc-caption" class="modal-caption"></p>
       </div>
       <div class="modal-foot">
@@ -1183,31 +1514,61 @@
       </div>
       <div class="modal-foot">
         <button type="button" onclick="closeSuspendModal()" class="modal-btn act-outline">Cancel</button>
-        <button type="button" onclick="confirmSuspension()" class="modal-btn act-amber">Confirm Suspension</button>
+        <button type="button" id="confirm-suspend-btn" onclick="confirmSuspension()" class="modal-btn act-amber">Confirm Suspension</button>
       </div>
     </div>
   </div>
 
   <script>
-    let profilesMap = new Map();
-    let reportsData = [];
-    let driversData = [];
-    let liveStats = {
-      totalUsers: 0,
-      passengerCount: 0,
-      driverCount: 0,
-      activeTrips: 0
+    const state = {
+      profilesMap: new Map(),
+      reports: [],
+      drivers: [],
+      passengers: [],
+      stats: {
+        totalUsers: 0,
+        passengerCount: 0,
+        driverCount: 0,
+        activeTrips: 0
+      },
+      reportFilter: 'all',
+      driverFilter: 'pending',
+      reportDataset: 'approved-drivers',
+      pendingSuspendUserId: null,
+      pendingRejectDriverId: null,
+      submittingAction: false,
+      exportingPdf: false,
+      loadSeq: 0
     };
-
-    let currentReportFilter = 'all';
-    let currentDriverFilter = 'pending';
-    let pendingSuspendUserId = null;
-    let isSubmittingAction = false;
-    let loadAdminSeq = 0;
 
     function isAllowedAdmin(user) {
       const role = (user?.user_metadata?.role || user?.app_metadata?.role || '').toLowerCase();
       return role === 'admin' || user?.email === 'admin@trihatid.ph';
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function escapeAttr(str) {
+      return escapeHtml(str);
+    }
+
+    function showToast(message, color = 'green') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      toast.className = `toast-item ${color}`;
+      toast.innerHTML = `<i class="fa-solid fa-circle-info"></i><span>${escapeHtml(message)}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        setTimeout(() => toast.remove(), 250);
+      }, 3500);
     }
 
     document.addEventListener('DOMContentLoaded', async () => {
@@ -1228,6 +1589,24 @@
       await loadAdminData();
     });
 
+    document.addEventListener('click', (e) => {
+      const trigger = e.target.closest('[data-preview-trigger]');
+      if (trigger) {
+        openModal(
+          trigger.dataset.previewTitle || 'Document Preview',
+          trigger.dataset.previewUrl || '',
+          trigger.dataset.previewCaption || ''
+        );
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape') return;
+      if (!document.getElementById('preview-modal').classList.contains('hidden')) closeModal();
+      if (!document.getElementById('reject-modal').classList.contains('hidden')) closeRejectModal();
+      if (!document.getElementById('suspend-modal').classList.contains('hidden')) closeSuspendModal();
+    });
+
     async function handleAdminLogout() {
       if (window._supabase && _supabase.auth) {
         await _supabase.auth.signOut();
@@ -1244,6 +1623,29 @@
       if (raw === 'banned' || profile?.is_banned === true) return 'banned';
       if (raw === 'suspended') return 'suspended';
       return 'active';
+    }
+
+    function getDriverPhotoUrl(profile) {
+      const candidates = [
+        profile?.avatar_url,
+        profile?.photo_url,
+        profile?.profile_photo_url,
+        profile?.driver_photo_url,
+        profile?.selfie_url
+      ];
+      for (const url of candidates) {
+        if (typeof url === 'string' && url.trim().length > 0) {
+          return url.trim();
+        }
+      }
+      return '';
+    }
+
+    function renderAvatarContent(photoUrl, initials, altText) {
+      if (photoUrl) {
+        return `<img src="${escapeAttr(photoUrl)}" alt="${escapeAttr(altText)}" onerror="this.parentElement.textContent='${escapeAttr(initials)}';" />`;
+      }
+      return escapeHtml(initials);
     }
 
     function resolveReportedUserId(report, rideMap, profileMap) {
@@ -1270,16 +1672,10 @@
         if (ride?.driver_id && profileMap.has(ride.driver_id)) return ride.driver_id;
       }
 
-      return candOrFallback(candidates, ride, report);
-    }
-
-    function candOrFallback(candidates, ride, report) {
       for (const c of candidates) {
         if (c) return c;
       }
-      if (ride?.driver_id) return ride.driver_id;
-      if (ride?.passenger_id) return ride.passenger_id;
-      return report.driver_id || report.passenger_id || null;
+      return ride?.driver_id || ride?.passenger_id || report.driver_id || report.passenger_id || null;
     }
 
     function resolveReporterName(report, rideMap, profileMap) {
@@ -1289,32 +1685,25 @@
       return reporter?.fullname || reporter?.username || 'User';
     }
 
-    function getDriverPhotoUrl(profile) {
-      const candidates = [
-        profile?.avatar_url,
-        profile?.photo_url,
-        profile?.profile_photo_url,
-        profile?.driver_photo_url,
-        profile?.selfie_url
-      ];
-      for (const url of candidates) {
-        if (typeof url === 'string' && url.trim().length > 0) {
-          return url.trim();
-        }
-      }
-      return '';
+    function formatShortDate(isoVal) {
+      if (!isoVal) return 'N/A';
+      const d = new Date(isoVal);
+      return Number.isNaN(d.getTime())
+        ? 'N/A'
+        : d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
     }
 
-    function renderAvatarContent(photoUrl, initials, altText) {
-      if (photoUrl) {
-        return `<img src="${escapeAttr(photoUrl)}" alt="${escapeAttr(altText)}" onerror="this.parentElement.textContent='${escapeAttr(initials)}';" />`;
-      }
-      return escapeHtml(initials);
+    function formatDateTime(isoVal) {
+      if (!isoVal) return 'Recent';
+      const d = new Date(isoVal);
+      return Number.isNaN(d.getTime())
+        ? 'Recent'
+        : d.toLocaleString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' });
     }
 
     async function loadAdminData() {
       if (!window._supabase || !_supabase.auth) return;
-      const currentSeq = ++loadAdminSeq;
+      const currentSeq = ++state.loadSeq;
 
       const [profilesRes, ridesRes, reportsRes] = await Promise.all([
         _supabase.from('profiles').select('*').order('created_at', { ascending: false }),
@@ -1322,69 +1711,72 @@
         _supabase.from('reports').select('*').order('created_at', { ascending: false })
       ]);
 
-      if (profilesRes.error) {
-        showToast(`Profiles load error: ${profilesRes.error.message}`, 'red');
-      }
-      if (ridesRes.error) {
-        showToast(`Rides load error: ${ridesRes.error.message}`, 'red');
-      }
-      if (reportsRes.error) {
-        showToast(`Reports load error: ${reportsRes.error.message}`, 'red');
-      }
+      if (profilesRes.error) showToast(`Profiles load error: ${profilesRes.error.message}`, 'red');
+      if (ridesRes.error) showToast(`Rides load error: ${ridesRes.error.message}`, 'red');
+      if (reportsRes.error) showToast(`Reports load error: ${reportsRes.error.message}`, 'red');
 
       const profiles = profilesRes.data || [];
       const rides = ridesRes.data || [];
       const rawReports = reportsRes.data || [];
 
-      profilesMap = new Map(profiles.map(p => [p.id, p]));
+      const profileMap = new Map(profiles.map(p => [p.id, p]));
       const rideMap = new Map(rides.map(r => [r.id, r]));
 
-      const passengers = profiles.filter(p => String(p.role || '').toLowerCase() === 'passenger');
-      const drivers = profiles.filter(p => String(p.role || '').toLowerCase() === 'driver');
+      const passengersList = profiles.filter(p => String(p.role || '').toLowerCase() === 'passenger');
+      const driversList = profiles.filter(p => String(p.role || '').toLowerCase() === 'driver');
       const activeStatuses = new Set(['accepted', 'arrived', 'in_transit', 'ongoing', 'active']);
 
-      liveStats = {
-        totalUsers: profiles.length,
-        passengerCount: passengers.length,
-        driverCount: drivers.length,
-        activeTrips: rides.filter(r => activeStatuses.has(String(r.status || '').toLowerCase())).length
-      };
-
-      driversData = drivers.map(d => {
+      const mappedDrivers = driversList.map(d => {
         const name = d.fullname || d.username || 'Unnamed Driver';
         const initials = name.split(' ').filter(Boolean).slice(0, 2).map(s => s[0].toUpperCase()).join('') || 'DR';
-        const permitUrl = d.operator_permit_url || 'https://placehold.co/600x400/214329/ffffff?text=No+Permit+Uploaded';
-        const rehistroUrl = d.rehistro_url || 'https://placehold.co/600x400/1e3a8a/ffffff?text=No+OR%2FCR+Uploaded';
-        const tricycleUrl = d.tricycle_url || 'https://placehold.co/600x400/2e7d32/ffffff?text=No+Tricycle+Photo';
+        const verStatus = (d.verification_status || 'pending').toLowerCase();
+        const remarkValue = d.verification_remark ?? d.verification_remarks ?? '';
 
         return {
           id: d.id,
           fullname: name,
           photoUrl: getDriverPhotoUrl(d),
           phone: d.phone || 'No phone',
-          appliedDate: d.created_at
-            ? new Date(d.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
-            : 'N/A',
+          civilStatus: d.civil_status || 'N/A',
+          address: d.address || 'N/A',
+          drivingCity: d.driving_city || 'N/A',
+          appliedDate: formatShortDate(d.created_at),
+          resubmittedDate: d.resubmitted_at ? formatDateTime(d.resubmitted_at) : '',
           bodyNo: d.body_no || 'N/A',
           plateNo: d.plate_no || 'N/A',
-          permitNo: d.operator_permit_no || 'N/A',
-          rehistroNo: d.rehistro_no || 'N/A',
-          verificationStatus: (d.verification_status || 'pending').toLowerCase(),
+          franchiseNo: d.franchise_no || d.operator_permit_no || 'N/A',
+          franchiseExpDate: formatShortDate(d.franchise_exp_date),
+          verificationStatus: verStatus,
+          verificationRemark: verStatus === 'approved' ? '' : String(remarkValue).trim(),
           accountStatus: normalizeAccountStatus(d),
           suspendDuration: d.suspend_duration || '',
           avatar: initials,
           docs: {
-            permit: permitUrl,
-            rehistro: rehistroUrl,
-            tricycle: tricycleUrl
+            driversLicense: d.drivers_license_url || '',
+            orDoc: d.or_url || '',
+            crDoc: d.cr_url || '',
+            tricycleFranchise: d.tricycle_franchise_url || d.operator_permit_url || '',
+            medicalCert: d.medical_cert_url || '',
+            operatorId: d.operator_id_url || '',
+            operatorAuth: d.operator_auth_url || ''
           }
         };
       });
 
-      reportsData = rawReports.map((r, idx) => {
+      const mappedPassengers = passengersList.map(p => ({
+        id: p.id,
+        fullname: p.fullname || p.username || 'Unnamed Passenger',
+        phone: p.phone || p.email || 'No contact',
+        address: p.address || 'N/A',
+        accountStatus: normalizeAccountStatus(p),
+        suspendDuration: p.suspend_duration || '',
+        registeredDate: formatShortDate(p.created_at)
+      }));
+
+      const mappedReports = rawReports.map((r, idx) => {
         const ride = rideMap.get(r.ride_id);
-        const targetId = resolveReportedUserId(r, rideMap, profilesMap);
-        const reportedUser = targetId ? profilesMap.get(targetId) : null;
+        const targetId = resolveReportedUserId(r, rideMap, profileMap);
+        const reportedUser = targetId ? profileMap.get(targetId) : null;
 
         const reportedRole = reportedUser?.role
           ? normalizeRole(reportedUser.role)
@@ -1394,16 +1786,12 @@
           ? normalizeAccountStatus(reportedUser)
           : (['banned', 'suspended'].includes(String(r.status || '').toLowerCase()) ? String(r.status).toLowerCase() : 'active');
 
-        const suspendDuration = reportedUser?.suspend_duration || '';
-
         return {
           id: r.id,
           shortId: `REP-${String(r.id || idx + 1).slice(0, 6).toUpperCase()}`,
           reportedUserId: targetId,
-          date: r.created_at
-            ? new Date(r.created_at).toLocaleString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' })
-            : 'Recent',
-          reporterName: resolveReporterName(r, rideMap, profilesMap),
+          date: formatDateTime(r.created_at),
+          reporterName: resolveReporterName(r, rideMap, profileMap),
           reportedName: reportedUser?.fullname || reportedUser?.username || (reportedRole === 'passenger' ? 'Reported Passenger' : 'Reported Driver'),
           reportedRole,
           route: ride ? `${ride.pickup || 'Pickup'} -> ${ride.destination || 'Destination'}` : 'Route unavailable',
@@ -1411,11 +1799,23 @@
           details: r.details || 'No additional details provided.',
           evidenceUrl: r.media_url || 'https://placehold.co/600x400/214329/ffffff?text=No+Evidence+Attached',
           accountStatus,
-          suspendDuration
+          suspendDuration: reportedUser?.suspend_duration || ''
         };
       });
 
-      if (currentSeq !== loadAdminSeq) return;
+      if (currentSeq !== state.loadSeq) return;
+
+      state.profilesMap = profileMap;
+      state.drivers = mappedDrivers;
+      state.passengers = mappedPassengers;
+      state.reports = mappedReports;
+      state.stats = {
+        totalUsers: profiles.length,
+        passengerCount: passengersList.length,
+        driverCount: driversList.length,
+        activeTrips: rides.filter(r => activeStatuses.has(String(r.status || '').toLowerCase())).length
+      };
+
       renderAll();
     }
 
@@ -1435,10 +1835,15 @@
 
       const titles = {
         home: 'Overview',
-        reports: 'Passenger & Driver Reports',
-        verify: 'Driver Verification'
+        reports: 'Passenger & Driver Incident Reports',
+        verify: 'Driver Verification',
+        'print-reports': 'Printable Reports'
       };
-      document.getElementById('page-title').textContent = titles[tab];
+      document.getElementById('page-title').textContent = titles[tab] || 'Overview';
+
+      if (tab === 'print-reports') {
+        renderPrintableReports();
+      }
 
       const sidebar = document.getElementById('sidebar');
       if (sidebar.classList.contains('open')) {
@@ -1451,16 +1856,17 @@
       renderHomePreviews();
       renderReports();
       renderVerifyDrivers();
+      renderPrintableReports();
     }
 
     function updateCounters() {
-      const pendingDriversCount = driversData.filter(d => d.verificationStatus === 'pending').length;
-      const openReportsCount = reportsData.filter(r => r.accountStatus === 'active').length;
+      const pendingDriversCount = state.drivers.filter(d => d.verificationStatus === 'pending').length;
+      const openReportsCount = state.reports.filter(r => r.accountStatus === 'active').length;
 
-      document.getElementById('stat-total-users').textContent = liveStats.totalUsers.toLocaleString();
+      document.getElementById('stat-total-users').textContent = state.stats.totalUsers.toLocaleString();
       document.getElementById('stat-users-breakdown').textContent =
-        `${liveStats.passengerCount.toLocaleString()} Passengers • ${liveStats.driverCount.toLocaleString()} Drivers`;
-      document.getElementById('stat-active-trips').textContent = liveStats.activeTrips.toLocaleString();
+        `${state.stats.passengerCount.toLocaleString()} Passengers • ${state.stats.driverCount.toLocaleString()} Drivers`;
+      document.getElementById('stat-active-trips').textContent = state.stats.activeTrips.toLocaleString();
 
       document.getElementById('badge-verify').textContent = pendingDriversCount;
       document.getElementById('stat-pending-drivers').textContent = pendingDriversCount;
@@ -1471,14 +1877,14 @@
 
     function renderHomePreviews() {
       const verifyBox = document.getElementById('home-verify-preview');
-      const pending = driversData.filter(d => d.verificationStatus === 'pending').slice(0, 3);
+      const pending = state.drivers.filter(d => d.verificationStatus === 'pending').slice(0, 3);
       verifyBox.innerHTML = pending.length ? pending.map(d => `
         <div class="preview-row">
           <div class="row-left">
             <div class="mini-avatar">${renderAvatarContent(d.photoUrl, d.avatar, d.fullname)}</div>
             <div class="row-info">
               <p class="row-title">${escapeHtml(d.fullname)}</p>
-              <p class="row-sub">Driver • Body: ${escapeHtml(d.bodyNo)} • Plate: ${escapeHtml(d.plateNo)}</p>
+              <p class="row-sub">Driver • ${escapeHtml(d.drivingCity)} • Body: ${escapeHtml(d.bodyNo)} • Plate: ${escapeHtml(d.plateNo)}</p>
             </div>
           </div>
           <span class="tag pending">Pending</span>
@@ -1486,7 +1892,7 @@
       `).join('') : `<div style="padding: 20px; text-align: center; font-size: 12px; color: var(--muted);">No pending driver applications.</div>`;
 
       const reportsBox = document.getElementById('home-reports-preview');
-      reportsBox.innerHTML = reportsData.length ? reportsData.slice(0, 3).map(r => `
+      reportsBox.innerHTML = state.reports.length ? state.reports.slice(0, 3).map(r => `
         <div class="preview-row">
           <div class="row-info">
             <p class="row-title">${escapeHtml(r.reason)}</p>
@@ -1495,6 +1901,156 @@
           ${getAccountBadge(r.accountStatus, r.suspendDuration)}
         </div>
       `).join('') : `<div style="padding: 20px; text-align: center; font-size: 12px; color: var(--muted);">No reports found in Supabase.</div>`;
+    }
+
+    /* PRINTABLE REPORTS */
+    function switchReportDataset(dataset) {
+      state.reportDataset = dataset;
+      document.getElementById('rpt-tab-drivers').classList.toggle('active', dataset === 'approved-drivers');
+      document.getElementById('rpt-tab-passengers').classList.toggle('active', dataset === 'registered-passengers');
+      renderPrintableReports();
+    }
+
+    function renderPrintableReports() {
+      const q = (document.getElementById('report-search-input')?.value || '').trim().toLowerCase();
+      const driversCard = document.getElementById('report-approved-drivers-card');
+      const passengersCard = document.getElementById('report-registered-passengers-card');
+
+      const showDrivers = state.reportDataset === 'approved-drivers';
+      driversCard.classList.toggle('hidden', !showDrivers);
+      passengersCard.classList.toggle('hidden', showDrivers);
+
+      const approvedDrivers = state.drivers.filter(d => d.verificationStatus === 'approved').filter(d => {
+        if (!q) return true;
+        return [d.fullname, d.phone, d.address, d.drivingCity, d.bodyNo, d.plateNo, d.franchiseNo]
+          .some(val => String(val || '').toLowerCase().includes(q));
+      });
+
+      document.getElementById('approved-drivers-count').textContent = approvedDrivers.length;
+      const driversTbody = document.getElementById('approved-drivers-tbody');
+      driversTbody.innerHTML = approvedDrivers.length ? approvedDrivers.map(d => `
+        <tr>
+          <td><strong>${escapeHtml(d.fullname)}</strong></td>
+          <td>${escapeHtml(d.phone)}</td>
+          <td>${escapeHtml(d.address)}</td>
+          <td>${escapeHtml(d.drivingCity)}</td>
+          <td>${escapeHtml(d.bodyNo)}</td>
+          <td>${escapeHtml(d.plateNo)}</td>
+          <td>${escapeHtml(d.franchiseNo)}</td>
+          <td>${escapeHtml(d.appliedDate)}</td>
+        </tr>
+      `).join('') : `<tr><td colspan="8" style="text-align:center; color:var(--muted); padding:24px;">No approved drivers match your filter.</td></tr>`;
+
+      const filteredPassengers = state.passengers.filter(p => {
+        if (!q) return true;
+        return [p.fullname, p.phone, p.address, p.accountStatus, p.registeredDate]
+          .some(val => String(val || '').toLowerCase().includes(q));
+      });
+
+      document.getElementById('registered-passengers-count').textContent = filteredPassengers.length;
+      const passengersTbody = document.getElementById('registered-passengers-tbody');
+      passengersTbody.innerHTML = filteredPassengers.length ? filteredPassengers.map(p => `
+        <tr>
+          <td><strong>${escapeHtml(p.fullname)}</strong></td>
+          <td>${escapeHtml(p.phone)}</td>
+          <td>${escapeHtml(p.address)}</td>
+          <td>${getAccountBadge(p.accountStatus, p.suspendDuration)}</td>
+          <td>${escapeHtml(p.registeredDate)}</td>
+        </tr>
+      `).join('') : `<tr><td colspan="5" style="text-align:center; color:var(--muted); padding:24px;">No registered passengers match your filter.</td></tr>`;
+    }
+
+    async function downloadActiveReportPdf() {
+      if (state.exportingPdf) return;
+      if (typeof window.html2pdf !== 'function') {
+        showToast('PDF exporter library did not load.', 'red');
+        return;
+      }
+
+      const isDrivers = state.reportDataset === 'approved-drivers';
+      const cardEl = document.getElementById(
+        isDrivers ? 'report-approved-drivers-card' : 'report-registered-passengers-card'
+      );
+      if (!cardEl) return;
+
+      state.exportingPdf = true;
+      const printBtn = document.getElementById('print-report-btn');
+      if (printBtn) printBtn.disabled = true;
+
+      const clone = cardEl.cloneNode(true);
+      clone.querySelectorAll('button, .link-btn').forEach(el => el.remove());
+      clone.style.background = '#ffffff';
+      clone.style.color = '#000000';
+      clone.style.border = '1px solid #cbd5e1';
+      clone.style.borderRadius = '6px';
+      clone.style.padding = '8px';
+
+      const tableEl = clone.querySelector('table');
+      if (tableEl) {
+        tableEl.style.tableLayout = 'fixed';
+        tableEl.style.width = '100%';
+        tableEl.style.borderCollapse = 'collapse';
+      }
+
+      const driverColWidths = ['14%', '13%', '11%', '10%', '14%', '11%', '13%', '14%'];
+      const passengerColWidths = ['24%', '22%', '24%', '16%', '14%'];
+      const activeWidths = isDrivers ? driverColWidths : passengerColWidths;
+
+      clone.querySelectorAll('tr').forEach(row => {
+        row.querySelectorAll('th, td').forEach((cell, index) => {
+          if (activeWidths[index]) cell.style.width = activeWidths[index];
+          cell.style.fontSize = '10px';
+          cell.style.lineHeight = '1.3';
+          cell.style.padding = '5px 5px';
+          cell.style.boxSizing = 'border-box';
+          if (cell.tagName === 'TH') {
+            cell.style.wordBreak = 'normal';
+            cell.style.overflowWrap = 'normal';
+            cell.style.whiteSpace = 'normal';
+          } else {
+            cell.style.wordBreak = 'break-word';
+            cell.style.overflowWrap = 'break-word';
+          }
+        });
+      });
+
+      clone.querySelectorAll('.tag').forEach(tag => {
+        tag.style.fontSize = '10px';
+        tag.style.padding = '2px 6px';
+        tag.style.whiteSpace = 'normal';
+      });
+
+      const wrapper = document.createElement('div');
+      wrapper.style.position = 'fixed';
+      wrapper.style.left = '-9999px';
+      wrapper.style.top = '0';
+      wrapper.style.width = '760px';
+      wrapper.appendChild(clone);
+      document.body.appendChild(wrapper);
+
+      const fileName = isDrivers
+        ? 'TriHatid-Approved-Drivers.pdf'
+        : 'TriHatid-Registered-Passengers.pdf';
+
+      try {
+        await window.html2pdf()
+          .set({
+            margin: 8,
+            filename: fileName,
+            image: { type: 'jpeg', quality: 0.98 },
+            html2canvas: { scale: 2, useCORS: true },
+            jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+          })
+          .from(clone)
+          .save();
+        showToast(`Downloaded ${fileName}`, 'green');
+      } catch (err) {
+        showToast(`PDF download failed: ${err?.message || 'Unknown error'}`, 'red');
+      } finally {
+        wrapper.remove();
+        state.exportingPdf = false;
+        if (printBtn) printBtn.disabled = false;
+      }
     }
 
     function getAccountBadge(status, duration = '') {
@@ -1509,9 +2065,18 @@
     }
 
     function renderReportActionButtons(report) {
-      const disabledAttr = isSubmittingAction ? 'disabled' : '';
+      const disabledAttr = state.submittingAction ? 'disabled' : '';
+      const proofCaption = `Submitted by ${report.reporterName} regarding ${report.reportedName}`;
       const proofBtn = `
-        <button type="button" onclick="openModal('${escapeAttr(report.shortId)} Evidence', '${escapeAttr(report.evidenceUrl)}', 'Submitted by ${escapeAttr(report.reporterName)} regarding ${escapeAttr(report.reportedName)}')" class="act-btn act-outline" ${disabledAttr}>
+        <button
+          type="button"
+          data-preview-trigger
+          data-preview-title="${escapeAttr(`${report.shortId} Evidence`)}"
+          data-preview-url="${escapeAttr(report.evidenceUrl)}"
+          data-preview-caption="${escapeAttr(proofCaption)}"
+          class="act-btn act-outline"
+          ${disabledAttr}
+        >
           <i class="fa-solid fa-image"></i> View Proof
         </button>
       `;
@@ -1549,7 +2114,7 @@
     }
 
     function filterReports(filter) {
-      currentReportFilter = filter;
+      state.reportFilter = filter;
       document.querySelectorAll('.rep-filter-btn').forEach(btn => btn.classList.remove('active'));
       document.getElementById(`rep-filter-${filter}`).classList.add('active');
       renderReports();
@@ -1557,7 +2122,7 @@
 
     function renderReports() {
       const container = document.getElementById('reports-list');
-      const filtered = reportsData.filter(r => currentReportFilter === 'all' || r.reportedRole === currentReportFilter);
+      const filtered = state.reports.filter(r => state.reportFilter === 'all' || r.reportedRole === state.reportFilter);
 
       if (filtered.length === 0) {
         container.innerHTML = `<div style="background: var(--white); border: 1px solid var(--line); border-radius: 18px; padding: 32px; text-align: center; font-size: 13px; color: var(--muted);">No reports found in this category.</div>`;
@@ -1602,37 +2167,37 @@
         showToast('Cannot suspend account: target user ID is missing.', 'red');
         return;
       }
-      const profile = profilesMap.get(userId);
+      const profile = state.profilesMap.get(userId);
       const labelName = profile?.fullname || profile?.username || 'this user';
       const labelRole = profile?.role ? normalizeRole(profile.role) : 'user';
 
-      pendingSuspendUserId = userId;
+      state.pendingSuspendUserId = userId;
       document.getElementById('suspend-target-name').textContent = `${labelName} (${labelRole})`;
       document.getElementById('suspend-modal').classList.remove('hidden');
     }
 
     function closeSuspendModal() {
-      pendingSuspendUserId = null;
+      state.pendingSuspendUserId = null;
       document.getElementById('suspend-modal').classList.add('hidden');
     }
 
     async function confirmSuspension() {
-      if (!pendingSuspendUserId) return;
+      if (!state.pendingSuspendUserId || state.submittingAction) return;
       const selectedRadio = document.querySelector('input[name="suspend-days"]:checked');
       const duration = selectedRadio ? selectedRadio.value : '1 Day';
-      const targetUserId = pendingSuspendUserId;
+      const targetUserId = state.pendingSuspendUserId;
       closeSuspendModal();
       await setTargetAccountStatus(targetUserId, 'suspended', duration);
     }
 
     async function setTargetAccountStatus(targetUserId, newStatus, duration = '', fallbackReportId = '') {
-      if (isSubmittingAction) return;
+      if (state.submittingAction) return;
       if (!targetUserId) {
         showToast('Cannot update account: target user ID is missing.', 'red');
         return;
       }
 
-      isSubmittingAction = true;
+      state.submittingAction = true;
       renderReports();
 
       try {
@@ -1656,7 +2221,7 @@
           return;
         }
 
-        const matchingReportIds = reportsData
+        const matchingReportIds = state.reports
           .filter(r => r.reportedUserId === targetUserId)
           .map(r => r.id)
           .filter(Boolean);
@@ -1689,26 +2254,45 @@
           showToast(`${targetName}'s account is ACTIVE again.`, 'green');
         }
       } finally {
-        isSubmittingAction = false;
+        state.submittingAction = false;
         renderReports();
       }
     }
 
     function filterDrivers(filter) {
-      currentDriverFilter = filter;
+      state.driverFilter = filter;
       document.querySelectorAll('.drv-filter-btn').forEach(btn => btn.classList.remove('active'));
       document.getElementById(`drv-filter-${filter}`).classList.add('active');
       renderVerifyDrivers();
     }
 
+    function renderDocButton({ label, iconClass, url, fallbackLabel, caption, optional = false }) {
+      const safeUrl = url || `https://placehold.co/600x400/214329/ffffff?text=${encodeURIComponent(fallbackLabel)}`;
+      return `
+        <button
+          type="button"
+          data-preview-trigger
+          data-preview-title="${escapeAttr(label)}"
+          data-preview-url="${escapeAttr(safeUrl)}"
+          data-preview-caption="${escapeAttr(caption)}"
+          class="doc-btn ${optional ? 'opt-doc' : ''}"
+        >
+          <i class="${iconClass}"></i>
+          <span>${escapeHtml(label)}</span>
+        </button>
+      `;
+    }
+
     function renderVerifyDrivers() {
       const container = document.getElementById('verify-list');
-      const filtered = driversData.filter(d => currentDriverFilter === 'all' || d.verificationStatus === currentDriverFilter);
+      const filtered = state.drivers.filter(d => state.driverFilter === 'all' || d.verificationStatus === state.driverFilter);
 
       if (filtered.length === 0) {
         container.innerHTML = `<div style="grid-column: 1 / -1; background: var(--white); border: 1px solid var(--line); border-radius: 18px; padding: 32px; text-align: center; font-size: 13px; color: var(--muted);">No driver profiles in this category.</div>`;
         return;
       }
+
+      const btnDisabled = state.submittingAction ? 'disabled' : '';
 
       container.innerHTML = filtered.map(d => {
         const isApproved = d.verificationStatus === 'approved';
@@ -1718,6 +2302,20 @@
         if (isApproved) verificationBadge = `<span class="tag active"><i class="fa-solid fa-circle-check"></i>Verified • Login Enabled</span>`;
         if (isRejected) verificationBadge = `<span class="tag banned"><i class="fa-solid fa-circle-xmark"></i>Rejected</span>`;
 
+        const remarkHtml = (!isApproved && d.verificationRemark)
+          ? `<div class="remark-box"><b>Admin Remark / Required Changes</b>${escapeHtml(d.verificationRemark)}</div>`
+          : '';
+
+        const resubmittedText = d.resubmittedDate
+          ? ` • Resubmitted ${escapeHtml(d.resubmittedDate)}`
+          : '';
+
+        const secondaryActionHtml = isApproved
+          ? `<button type="button" disabled aria-disabled="true" class="act-btn act-red secondary-verify" title="Approved drivers cannot be rejected here">Reject</button>`
+          : (!isRejected
+              ? `<button type="button" onclick="openRejectModal('${escapeAttr(d.id)}')" class="act-btn act-red secondary-verify" ${btnDisabled}>Reject</button>`
+              : `<button type="button" onclick="updateDriverVerification('${escapeAttr(d.id)}', 'pending')" class="act-btn act-outline secondary-verify" ${btnDisabled}>Move to Pending</button>`);
+
         return `
         <div class="verify-card">
           <div>
@@ -1726,7 +2324,7 @@
                 <div class="mini-avatar driver-avatar">${renderAvatarContent(d.photoUrl, d.avatar, d.fullname)}</div>
                 <div class="row-info">
                   <h4 style="font-size: 15px; font-weight: 800; line-height: 1.25;">${escapeHtml(d.fullname)}</h4>
-                  <p class="row-sub">Driver • ${escapeHtml(d.phone)} • Applied ${escapeHtml(d.appliedDate)}</p>
+                  <p class="row-sub">Driver • ${escapeHtml(d.phone)} • ${escapeHtml(d.civilStatus)} • Applied ${escapeHtml(d.appliedDate)}${resubmittedText}</p>
                 </div>
               </div>
               <div class="verify-badges">
@@ -1736,122 +2334,181 @@
             </div>
 
             <div class="creds-grid">
+              <div class="cred-box"><span>Driving City</span><b>${escapeHtml(d.drivingCity)}</b></div>
               <div class="cred-box"><span>Body Number</span><b>${escapeHtml(d.bodyNo)}</b></div>
               <div class="cred-box"><span>Plate Number</span><b>${escapeHtml(d.plateNo)}</b></div>
-              <div class="cred-box"><span>Operator's Permit</span><b>${escapeHtml(d.permitNo)}</b></div>
-              <div class="cred-box"><span>Rehistro (OR/CR)</span><b>${escapeHtml(d.rehistroNo)}</b></div>
+              <div class="cred-box"><span>Franchise No.</span><b>${escapeHtml(d.franchiseNo)}</b></div>
+              <div class="cred-box full-span"><span>Franchise Exp. Date</span><b>${escapeHtml(d.franchiseExpDate)}</b></div>
+              <div class="cred-box full-span"><span>Complete Address</span><b>${escapeHtml(d.address)}</b></div>
             </div>
+
+            ${remarkHtml}
 
             <div>
               <span class="docs-label">Inspect Uploaded Documents</span>
               <div class="docs-row">
-                <button type="button" onclick="openModal('Operator Permit (${escapeAttr(d.permitNo)})', '${escapeAttr(d.docs.permit)}', 'Driver: ${escapeAttr(d.fullname)} • Body No. ${escapeAttr(d.bodyNo)}')" class="doc-btn">
-                  <i class="fa-solid fa-file-contract"></i>
-                  <span>Permit</span>
-                </button>
-                <button type="button" onclick="openModal('LTO Rehistro (${escapeAttr(d.rehistroNo)})', '${escapeAttr(d.docs.rehistro)}', 'Plate No. ${escapeAttr(d.plateNo)} • Registered Owner Check')" class="doc-btn">
-                  <i class="fa-solid fa-id-card"></i>
-                  <span>OR / CR</span>
-                </button>
-                <button type="button" onclick="openModal('Tricycle Unit (${escapeAttr(d.bodyNo)})', '${escapeAttr(d.docs.tricycle)}', 'Sidecar & Body Number Verification')" class="doc-btn">
-                  <svg class="doc-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <circle cx="12" cy="12" r="9" />
-                    <circle cx="12" cy="12" r="2.5" />
-                    <line x1="12" y1="3" x2="12" y2="9.5" />
-                    <line x1="12" y1="14.5" x2="12" y2="21" />
-                    <line x1="4.2" y1="7.5" x2="9.8" y2="10.7" />
-                    <line x1="14.2" y1="13.3" x2="19.8" y2="16.5" />
-                    <line x1="19.8" y1="7.5" x2="14.2" y2="10.7" />
-                    <line x1="9.8" y1="13.3" x2="4.2" y2="16.5" />
-                  </svg>
-                  <span>Tricycle</span>
-                </button>
+                ${renderDocButton({
+                  label: "Driver's License",
+                  iconClass: 'fa-solid fa-address-card',
+                  url: d.docs.driversLicense,
+                  fallbackLabel: "No Driver's License Uploaded",
+                  caption: `Driver: ${d.fullname} • License Check`
+                })}
+                ${renderDocButton({
+                  label: 'Official Receipt (OR)',
+                  iconClass: 'fa-solid fa-receipt',
+                  url: d.docs.orDoc,
+                  fallbackLabel: 'No OR Uploaded',
+                  caption: `Plate No. ${d.plateNo} • Official Receipt Check`
+                })}
+                ${renderDocButton({
+                  label: 'Cert. of Reg. (CR)',
+                  iconClass: 'fa-solid fa-file-lines',
+                  url: d.docs.crDoc,
+                  fallbackLabel: 'No CR Uploaded',
+                  caption: `Plate No. ${d.plateNo} • Certificate of Registration Check`
+                })}
+                ${renderDocButton({
+                  label: 'Tricycle Franchise',
+                  iconClass: 'fa-solid fa-file-contract',
+                  url: d.docs.tricycleFranchise,
+                  fallbackLabel: 'No Franchise Uploaded',
+                  caption: `Franchise No. ${d.franchiseNo} • Exp. ${d.franchiseExpDate}`
+                })}
+                ${renderDocButton({
+                  label: 'Medical Certificate',
+                  iconClass: 'fa-solid fa-notes-medical',
+                  url: d.docs.medicalCert,
+                  fallbackLabel: 'No Medical Certificate Uploaded',
+                  caption: `Driver: ${d.fullname} • Physical Fitness to Drive Tricycle`
+                })}
+                ${renderDocButton({
+                  label: 'Operator ID (Opt.)',
+                  iconClass: 'fa-solid fa-id-badge',
+                  url: d.docs.operatorId,
+                  fallbackLabel: 'No Operator ID Uploaded',
+                  caption: `Optional Operator ID • Driver: ${d.fullname}`,
+                  optional: true
+                })}
+                ${renderDocButton({
+                  label: 'Operator Auth. (Opt.)',
+                  iconClass: 'fa-solid fa-file-signature',
+                  url: d.docs.operatorAuth,
+                  fallbackLabel: 'No Operator Authorization Uploaded',
+                  caption: `Optional Authorization from Operator • Driver: ${d.fullname}`,
+                  optional: true
+                })}
               </div>
             </div>
           </div>
 
           <div class="verify-foot">
-            <button type="button" onclick="verifyDriver('${escapeAttr(d.id)}', 'approved')" ${isApproved ? 'disabled' : ''} class="act-btn act-green primary-verify">
+            <button type="button" onclick="updateDriverVerification('${escapeAttr(d.id)}', 'approved')" ${(isApproved || state.submittingAction) ? 'disabled' : ''} class="act-btn act-green primary-verify">
               <i class="fa-solid fa-check-double"></i>
               <span>${isApproved ? 'Approved for App Login' : 'Verify & Enable Login'}</span>
             </button>
-            ${!isRejected ? `
-              <button type="button" onclick="verifyDriver('${escapeAttr(d.id)}', 'rejected')" class="act-btn act-red secondary-verify">
-                Reject
-              </button>
-            ` : `
-              <button type="button" onclick="verifyDriver('${escapeAttr(d.id)}', 'pending')" class="act-btn act-outline secondary-verify">
-                Move to Pending
-              </button>
-            `}
+            ${secondaryActionHtml}
           </div>
         </div>
       `;
       }).join('');
     }
 
-    async function verifyDriver(driverId, status) {
-      const drv = driversData.find(d => String(d.id) === String(driverId));
-      if (!drv) return;
+    function openRejectModal(driverId) {
+      const drv = state.drivers.find(d => String(d.id) === String(driverId));
+      if (!drv || drv.verificationStatus === 'approved') return;
+      state.pendingRejectDriverId = drv.id;
+      document.getElementById('reject-target-name').textContent = drv.fullname;
+      document.getElementById('reject-remark-input').value = drv.verificationRemark || '';
+      document.getElementById('reject-modal').classList.remove('hidden');
+      document.getElementById('reject-remark-input').focus();
+    }
 
-      const { error } = await _supabase
-        .from('profiles')
-        .update({ verification_status: status })
-        .eq('id', driverId);
+    function closeRejectModal() {
+      state.pendingRejectDriverId = null;
+      document.getElementById('reject-modal').classList.add('hidden');
+    }
 
-      if (error) {
-        showToast(`Failed to update driver verification: ${error.message}`, 'red');
+    async function confirmRejectDriver() {
+      if (!state.pendingRejectDriverId || state.submittingAction) return;
+      const remark = document.getElementById('reject-remark-input').value.trim();
+      if (!remark) {
+        showToast('Please enter a remark explaining what needs to be updated.', 'amber');
+        document.getElementById('reject-remark-input').focus();
         return;
       }
 
-      await loadAdminData();
-      if (status === 'approved') {
-        showToast(`${drv.fullname} is now VERIFIED and can log in to the TriHatid Driver App!`, 'green');
-      } else if (status === 'rejected') {
-        showToast(`${drv.fullname}'s driver application was rejected.`, 'red');
-      } else {
-        showToast(`${drv.fullname}'s driver application was returned to Pending.`, 'amber');
+      const driverId = state.pendingRejectDriverId;
+      const ok = await updateDriverVerification(driverId, 'rejected', remark);
+      if (ok) closeRejectModal();
+    }
+
+    async function updateDriverVerification(driverId, status, remark = '') {
+      if (state.submittingAction) return false;
+      const drv = state.drivers.find(d => String(d.id) === String(driverId));
+      if (!drv) return false;
+
+      state.submittingAction = true;
+      renderVerifyDrivers();
+
+      try {
+        const payload = status === 'approved'
+          ? { verification_status: 'approved', verification_remark: null }
+          : status === 'rejected'
+            ? { verification_status: 'rejected', verification_remark: remark }
+            : { verification_status: 'pending' };
+
+        const { error } = await _supabase
+          .from('profiles')
+          .update(payload)
+          .eq('id', driverId);
+
+        if (error) {
+          showToast(`Failed to update driver verification: ${error.message}`, 'red');
+          return false;
+        }
+
+        await loadAdminData();
+        if (status === 'approved') {
+          showToast(`${drv.fullname} is now VERIFIED and can log in to the TriHatid Driver App!`, 'green');
+        } else if (status === 'rejected') {
+          showToast(`${drv.fullname}'s application was rejected with a remark.`, 'red');
+        } else {
+          showToast(`${drv.fullname}'s driver application was returned to Pending.`, 'amber');
+        }
+        return true;
+      } finally {
+        state.submittingAction = false;
+        renderVerifyDrivers();
       }
     }
 
-    function openModal(title, imgUrl, caption) {
+    function openModal(title, fileUrl, caption) {
+      const imgEl = document.getElementById('modal-doc-img');
+      const pdfBox = document.getElementById('modal-doc-pdf');
+      const externalLink = document.getElementById('modal-doc-external');
+      const isPdf = /\.pdf(\?|$)/i.test(fileUrl || '');
+
       document.getElementById('modal-doc-title').textContent = title;
-      document.getElementById('modal-doc-img').src = imgUrl;
       document.getElementById('modal-doc-caption').textContent = caption;
+
+      if (isPdf) {
+        imgEl.classList.add('hidden');
+        imgEl.src = '';
+        pdfBox.classList.remove('hidden');
+        externalLink.href = fileUrl;
+      } else {
+        pdfBox.classList.add('hidden');
+        imgEl.classList.remove('hidden');
+        imgEl.src = fileUrl;
+      }
+
       document.getElementById('preview-modal').classList.remove('hidden');
     }
 
     function closeModal() {
       document.getElementById('preview-modal').classList.add('hidden');
-    }
-
-    function showToast(message, color = 'green') {
-      const container = document.getElementById('toast-container');
-      const toast = document.createElement('div');
-      toast.className = `toast-item ${color}`;
-      toast.innerHTML = `<i class="fa-solid fa-circle-info"></i><span>${escapeHtml(message)}</span>`;
-      container.appendChild(toast);
-      setTimeout(() => {
-        toast.style.opacity = '0';
-        setTimeout(() => toast.remove(), 250);
-      }, 3500);
-    }
-
-    function escapeHtml(str) {
-      return String(str ?? '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
-    }
-
-    function escapeAttr(str) {
-      return String(str ?? '')
-        .replace(/\\/g, '\\\\')
-        .replace(/'/g, "\\'")
-        .replace(/"/g, '&quot;')
-        .replace(/\n/g, ' ');
+      document.getElementById('modal-doc-img').src = '';
     }
   </script>
 </body>
